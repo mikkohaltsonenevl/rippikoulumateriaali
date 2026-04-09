@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raamatun viittaukset – Rippikoulutehtävä</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #f5f0e8;
+    --ink: #2c2416;
+    --accent: #8b3a3a;
+    --accent-light: #c4726e;
+    --gold: #b8963e;
+    --gold-light: #d4b86a;
+    --sage: #5a7247;
+    --sage-light: #8aad6e;
+    --warm-gray: #8a7e6e;
+    --shadow: rgba(44, 36, 22, 0.12);
+    --correct: #4a7c3f;
+    --correct-bg: #e8f5e2;
+    --wrong: #8b3a3a;
+    --wrong-bg: #fce8e8;
+    --card-bg: #fffdf8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(184, 150, 62, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(139, 58, 58, 0.04) 0%, transparent 50%);
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    padding: 32px 20px;
+    border-bottom: 2px solid var(--gold);
+    position: relative;
+  }
+  .header::after {
+    content: '✦';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--parchment);
+    padding: 0 12px;
+    color: var(--gold);
+    font-size: 16px;
+  }
+  .header h1 {
+    font-family: 'Crimson Pro', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .header p {
+    font-size: 0.95rem;
+    color: var(--warm-gray);
+  }
+
+  /* Navigation tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+    background: var(--card-bg);
+    padding: 5px;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px var(--shadow);
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--warm-gray);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.25s;
+  }
+  .tab:hover { background: rgba(184, 150, 62, 0.08); }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(139, 58, 58, 0.25);
+  }
+
+  /* Sections */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Info cards */
+  .info-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px var(--shadow);
+    border-left: 4px solid var(--gold);
+  }
+  .info-card h2 {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .info-card h3 {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 16px 0 8px;
+  }
+  .info-card p, .info-card li {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: #4a4035;
+  }
+  .info-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .info-card li {
+    padding: 4px 0 4px 20px;
+    position: relative;
+  }
+  .info-card li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* Example box */
+  .example-box {
+    background: linear-gradient(135deg, rgba(184, 150, 62, 0.08), rgba(139, 58, 58, 0.05));
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    border: 1px solid rgba(184, 150, 62, 0.2);
+  }
+  .example-box .label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .example-box .ref {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .example-box .breakdown {
+    font-size: 0.88rem;
+    color: #5a5045;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  .example-box .breakdown span {
+    display: inline-block;
+    background: rgba(184, 150, 62, 0.15);
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 2px;
+  }
+
+  /* Abbreviation table */
+  .abbr-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 12px 0;
+    font-size: 0.88rem;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px var(--shadow);
+  }
+  .abbr-table th {
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .abbr-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(184, 150, 62, 0.12);
+    background: var(--card-bg);
+  }
+  .abbr-table tr:last-child td { border-bottom: none; }
+  .abbr-table tr:hover td { background: rgba(184, 150, 62, 0.05); }
+  .abbr-table .abbr-code {
+    font-weight: 700;
+    color: var(--accent);
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+  }
+
+  /* Quiz area */
+  .quiz-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 28px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 12px var(--shadow);
+    text-align: center;
+  }
+  .quiz-card .q-number {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--warm-gray);
+    margin-bottom: 6px;
+  }
+  .quiz-card .q-type {
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .quiz-card .q-prompt {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 20px;
+    line-height: 1.3;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .option-btn {
+    padding: 12px 14px;
+    border: 2px solid rgba(184, 150, 62, 0.25);
+    border-radius: 10px;
+    background: var(--card-bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option-btn:hover:not(.disabled) {
+    border-color: var(--gold);
+    background: rgba(184, 150, 62, 0.06);
+    transform: translateY(-1px);
+  }
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+    color: var(--correct);
+    font-weight: 700;
+  }
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+    color: var(--wrong);
+    opacity: 0.7;
+  }
+  .option-btn.disabled { cursor: default; }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .text-input {
+    padding: 10px 16px;
+    border: 2px solid rgba(184, 150, 62, 0.3);
+    border-radius: 10px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--card-bg);
+    width: 200px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .text-input:focus { border-color: var(--gold); }
+  .text-input.correct { border-color: var(--correct); background: var(--correct-bg); }
+  .text-input.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+
+  .check-btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .check-btn:hover { background: var(--accent-light); transform: translateY(-1px); }
+
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback.show { display: block; animation: fadeIn 0.25s ease; }
+  .feedback.correct { background: var(--correct-bg); color: var(--correct); }
+  .feedback.wrong { background: var(--wrong-bg); color: var(--wrong); }
+
+  /* Progress */
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(184, 150, 62, 0.15);
+    border-radius: 3px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .score-display {
+    text-align: center;
+    padding: 8px;
+    font-size: 0.85rem;
+    color: var(--warm-gray);
+    margin-bottom: 12px;
+  }
+  .score-display strong {
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  .next-btn {
+    display: none;
+    margin: 16px auto 0;
+    padding: 12px 32px;
+    border: none;
+    border-radius: 10px;
+    background: var(--sage);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .next-btn.show { display: inline-block; animation: fadeIn 0.3s ease; }
+  .next-btn:hover { background: var(--sage-light); transform: translateY(-1px); }
+
+  /* Results */
+  .results-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 36px 24px;
+    text-align: center;
+    box-shadow: 0 4px 16px var(--shadow);
+  }
+  .results-card h2 {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .results-score {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 16px 0;
+    font-family: 'Crimson Pro', serif;
+  }
+  .results-msg {
+    font-size: 0.95rem;
+    color: var(--warm-gray);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .restart-btn {
+    padding: 12px 36px;
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .restart-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.6rem; }
+    .options-grid { grid-template-columns: 1fr; }
+    .quiz-card .q-prompt { font-size: 1.25rem; }
+    .tabs { flex-wrap: wrap; }
+    .tab { font-size: 0.78rem; padding: 8px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Raamatun viittaukset</h1>
+    <p>Opi löytämään oikea kohta Raamatusta</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('opetus')">📖 Opetus</button>
+    <button class="tab" onclick="showSection('lyhenteet')">📋 Lyhenteet</button>
+    <button class="tab" onclick="showSection('harjoitus')">✏️ Harjoitus</button>
+  </div>
+
+  <!-- OPETUS -->
+  <div id="opetus" class="section active">
+    <div class="info-card">
+      <h2>Miten Raamatun viittaus toimii?</h2>
+      <p>Raamatun viittaus on kuin osoite, joka kertoo tarkalleen, mistä kohdasta teksti löytyy. Se koostuu kolmesta osasta:</p>
+
+      <h3>1. Kirjan nimi tai lyhenne</h3>
+      <p>Raamatussa on 66 kirjaa. Jokaisella on oma lyhenne. Esimerkiksi <strong>1. Mooseksen kirja</strong> lyhennetään <strong>1. Moos.</strong> ja <strong>Matteuksen evankeliumi</strong> lyhennetään <strong>Matt.</strong></p>
+
+      <h3>2. Luku</h3>
+      <p>Kirjan lyhennettä seuraa luku eli kappaleen numero.</p>
+
+      <h3>3. Jae tai jakeet</h3>
+      <p>Kaksoispisteen jälkeen tulee jaenumero. Jos jakeita on useampi peräkkäin, ne merkitään viivalla (esim. 3–5). Pilkulla erotetaan yksittäiset jakeet (esim. 3,7).</p>
+    </div>
+
+    <div class="info-card">
+      <h2>Esimerkkejä</h2>
+
+      <div class="example-box">
+        <div class="label">Esimerkki 1</div>
+        <div class="ref">Joh. 3:16</div>
+        <div class="breakdown">
+          <span>Joh.</span> = Johanneksen evankeliumi &nbsp;→&nbsp;
+          <span>3</span> = luku 3 &nbsp;→&nbsp;
+          <span>16</span> = jae 16
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="label">Esimerkki 2</div>
+        <div class="ref">Ps. 23:1–4</div>
+        <div class="breakdown">
+          <span>Ps.</span> = Psalmit &nbsp;→&nbsp;
+          <span>23</span> = psalmi 23 &nbsp;→&nbsp;
+          <span>1–4</span> = jakeet 1:stä 4:ään
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="label">Esimerkki 3</div>
+        <div class="ref">1. Kor. 13:4,13</div>
+        <div class="breakdown">
+          <span>1. Kor.</span> = 1. kirje korinttilaisille &nbsp;→&nbsp;
+          <span>13</span> = luku 13 &nbsp;→&nbsp;
+          <span>4,13</span> = jakeet 4 ja 13
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2>Vinkkejä etsimiseen</h2>
+      <ul>
+        <li>Raamatun alussa on sisällysluettelo – käytä sitä!</li>
+        <li>Vanha testamentti on edessä, Uusi testamentti takana.</li>
+        <li>Sivujen yläreunassa näkyy kirjan nimi ja luku.</li>
+        <li>Jakeet on numeroitu pienillä numeroilla tekstin seassa.</li>
+        <li>Harjoittele – mitä enemmän etsit, sitä nopeammin löydät!</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- LYHENTEET -->
+  <div id="lyhenteet" class="section">
+    <div class="info-card">
+      <h2>Vanha testamentti (39 kirjaa)</h2>
+
+      <h3>Mooseksen kirjat</h3>
+      <table class="abbr-table">
+        <tr><th>Lyhenne</th><th>Kirjan nimi</th></tr>
+        <tr><td class="abbr-code">1. Moos.</td><td>1. Mooseksen kirja (Genesis)</td></tr>
+        <tr><td class="abbr-code">2. Moos.</td><td>2. Mooseksen kirja (Exodus)</td></tr>
+        <tr><td class="abbr-code">3. Moos.</td><td>3. Mooseksen kirja (Leviticus)</td></tr>
+        <tr><td class="abbr-code">4. Moos.</td><td>4. Mooseksen kirja (Numeri)</td></tr>
+        <tr><td class="abbr-code">5. Moos.</td><td>5. Mooseksen kirja (Deuteronomium)</td></tr>
+      </table>
+
+      <h3>Historialliset kirjat</h3>
+      <table class="abbr-table">
+        <tr><th>Lyhenne</th><th>Kirjan nimi</th></tr>
+        <tr><td class="abbr-code">Joos.</td><td>Joosuan kirja</td></tr>
+        <tr><td class="abbr-code">Tuom.</td><td>Tuomarien kirja</td></tr>
+        <tr><td class="abbr-code">Ruut</td><td>Ruutin kirja</td></tr>
+        <tr><td class="abbr-code">1. Sam.</td><td>1. Samuelin kirja</td></tr>
+        <tr><td class="abbr-code">2. Sam.</td><td>2. Samuelin kirja</td></tr>
+        <tr><td class="abbr-code">1. Kun.</td><td>1. Kuninkaiden kirja</td></tr>
+        <tr><td class="abbr-code">2. Kun.</td><td>2. Kuninkaiden kirja</td></tr>
+        <tr><td class="abbr-code">1. Aik.</td><td>1. Aikakirja</td></tr>
+        <tr><td class="abbr-code">2. Aik.</td><td>2. Aikakirja</td></tr>
+        <tr><td class="abbr-code">Esra</td><td>Esran kirja</td></tr>
+        <tr><td class="abbr-code">Neh.</td><td>Nehemian kirja</td></tr>
+        <tr><td class="abbr-code">Est.</td><td>Esterin kirja</td></tr>
+      </table>
+
+      <h3>Runolliset kirjat</h3>
+      <table class="abbr-table">
+        <tr><th>Lyhenne</th><th>Kirjan nimi</th></tr>
+        <tr><td class="abbr-code">Job</td><td>Jobin kirja</td></tr>
+        <tr><td class="abbr-code">Ps.</td><td>Psalmit</td></tr>
+        <tr><td class="abbr-code">Sananl.</td><td>Sananlaskut</td></tr>
+        <tr><td class="abbr-code">Saarn.</td><td>Saarnaajan kirja</td></tr>
+        <tr><td class="abbr-code">Laul. l.</td><td>Laulujen laulu</td></tr>
+      </table>
+
+      <h3>Suuret profeetat</h3>
+      <table class="abbr-table">
+        <tr><th>Lyhenne</th><th>Kirjan nimi</th></tr>
+        <tr><td class="abbr-code">Jes.</td><td>Jesajan kirja</td></tr>
+        <tr><td class="abbr-code">Jer.</td><td>Jeremian kirja</td></tr>
+        <tr><td class="abbr-code">Val.</td><td>Valitusvirret</td></tr>
+        <tr><td class="abbr-code">Hes.</td><td>Hesekielin kirja</td></tr>
+        <tr><td class="abbr-code">Dan.</td><td>Danielin kirja</td></tr>
+      </table>
+
+      <h3>Pienet profeetat</h3>
+      <table class="abbr-table">
+        <tr><th>Lyhenne</th><th>Kirjan nimi</th></tr>
+        <tr><td class="abbr-code">Hoos.</td><td>Hoosean kirja</td></tr>
+        <tr><td class="abbr-code">Joel</td><td>Joelin kirja</td></tr>
+        <tr><td class="abbr-code">Aam.</td><td>Aamoksen kirja</td></tr>
+        <tr><td class="abbr-code">Ob.</td><td>Obadjan kirja</td></tr>
+        <tr><td class="abbr-code">Joona</td><td>Joonan kirja</td></tr>
+        <tr><td class="abbr-code">Miika</td><td>Miikan kirja</td></tr>
+        <tr><td class="abbr-code">Nah.</td><td>Nahumin kirja</td></tr>
+        <tr><td class="abbr-code">Hab.</td><td>Habakukin kirja</td></tr>
+        <tr><td class="abbr-code">Sef.</td><td>Sefanjan kirja</td></tr>
+        <tr><td class="abbr-code">Hagg.</td><td>Haggain kirja</td></tr>
+        <tr><td class="abbr-code">Sak.</td><td>Sakarjan kirja</td></tr>
+        <tr><td class="abbr-code">Mal.</td><td>Malakian kirja</td></tr>
+      </table>
+    </div>
+
+    <div class="info-card">
+      <h2>Uusi testamentti (27 kirjaa)</h2>
+
+      <h3>Evankeliumit ja Apostolien teot</h3>
+      <table class="abbr-table">
+        <tr><th>Lyhenne</th><th>Kirjan nimi</th></tr>
+        <tr><td class="abbr-code">Matt.</td><td>Matteuksen evankeliumi</td></tr>
+        <tr><td class="abbr-code">Mark.</td><td>Markuksen evankeliumi</td></tr>
+        <tr><td class="abbr-code">Luuk.</td><td>Luukkaan evankeliumi</td></tr>
+        <tr><td class="abbr-code">Joh.</td><td>Johanneksen evankeliumi</td></tr>
+        <tr><td class="abbr-code">Ap. t.</td><td>Apostolien teot</td></tr>
+      </table>
+
+      <h3>Paavalin kirjeet</h3>
+      <table class="abbr-table">
+        <tr><th>Lyhenne</th><th>Kirjan nimi</th></tr>
+        <tr><td class="abbr-code">Room.</td><td>Kirje roomalaisille</td></tr>
+        <tr><td class="abbr-code">1. Kor.</td><td>1. kirje korinttilaisille</td></tr>
+        <tr><td class="abbr-code">2. Kor.</td><td>2. kirje korinttilaisille</td></tr>
+        <tr><td class="abbr-code">Gal.</td><td>Kirje galatalaisille</td></tr>
+        <tr><td class="abbr-code">Ef.</td><td>Kirje efesolaisille</td></tr>
+        <tr><td class="abbr-code">Fil.</td><td>Kirje filippiläisille</td></tr>
+        <tr><td class="abbr-code">Kol.</td><td>Kirje kolossalaisille</td></tr>
+        <tr><td class="abbr-code">1. Tess.</td><td>1. kirje tessalonikalaisille</td></tr>
+        <tr><td class="abbr-code">2. Tess.</td><td>2. kirje tessalonikalaisille</td></tr>
+        <tr><td class="abbr-code">1. Tim.</td><td>1. kirje Timoteukselle</td></tr>
+        <tr><td class="abbr-code">2. Tim.</td><td>2. kirje Timoteukselle</td></tr>
+        <tr><td class="abbr-code">Tit.</td><td>Kirje Titukselle</td></tr>
+        <tr><td class="abbr-code">Filem.</td><td>Kirje Filemonille</td></tr>
+      </table>
+
+      <h3>Yleiset kirjeet</h3>
+      <table class="abbr-table">
+        <tr><th>Lyhenne</th><th>Kirjan nimi</th></tr>
+        <tr><td class="abbr-code">Hepr.</td><td>Kirje heprealaisille</td></tr>
+        <tr><td class="abbr-code">Jaak.</td><td>Jaakobin kirje</td></tr>
+        <tr><td class="abbr-code">1. Piet.</td><td>1. Pietarin kirje</td></tr>
+        <tr><td class="abbr-code">2. Piet.</td><td>2. Pietarin kirje</td></tr>
+        <tr><td class="abbr-code">1. Joh.</td><td>1. Johanneksen kirje</td></tr>
+        <tr><td class="abbr-code">2. Joh.</td><td>2. Johanneksen kirje</td></tr>
+        <tr><td class="abbr-code">3. Joh.</td><td>3. Johanneksen kirje</td></tr>
+        <tr><td class="abbr-code">Juud.</td><td>Juudaksen kirje</td></tr>
+        <tr><td class="abbr-code">Ilm.</td><td>Ilmestyskirja</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- HARJOITUS -->
+  <div id="harjoitus" class="section">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+    <div class="score-display" id="scoreDisplay">Pisteet: <strong>0 / 0</strong></div>
+    <div id="quizArea"></div>
+    <div id="resultsArea" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // Tyyppi 1: Tunnista kirja lyhenteestä
+  {
+    type: 'multi',
+    category: 'Tunnista kirja',
+    prompt: 'Mikä kirja on "Joh."?',
+    options: ['Joosuan kirja', 'Johanneksen evankeliumi', 'Jobin kirja', 'Joelin kirja'],
+    correct: 1,
+    explanation: 'Joh. on lyhenne Johanneksen evankeliumista. Joosuan kirja lyhennetään Joos.'
+  },
+  {
+    type: 'multi',
+    category: 'Tunnista kirja',
+    prompt: 'Mikä kirja on "Ps."?',
+    options: ['Paavalin kirje', 'Pietarin kirje', 'Psalmit', 'Sananlaskut'],
+    correct: 2,
+    explanation: 'Ps. on lyhenne Psalmeista eli Psalmien kirjasta.'
+  },
+  {
+    type: 'multi',
+    category: 'Tunnista kirja',
+    prompt: 'Mikä kirja on "1. Kor."?',
+    options: ['1. Kuninkaiden kirja', 'Kolossekirje', '1. kirje korinttilaisille', '1. Aikakirja'],
+    correct: 2,
+    explanation: '1. Kor. = Paavalin 1. kirje korinttilaisille. Kolossekirje lyhennetään Kol.'
+  },
+  {
+    type: 'multi',
+    category: 'Tunnista kirja',
+    prompt: 'Mikä kirja on "Ilm."?',
+    options: ['Jesajan kirja', 'Ilmestyskirja', 'Jeremiaan kirja', 'Jobin kirja'],
+    correct: 1,
+    explanation: 'Ilm. on lyhenne Ilmestyskirjasta, Raamatun viimeisestä kirjasta.'
+  },
+  // Tyyppi 2: Tulkitse viittaus
+  {
+    type: 'multi',
+    category: 'Tulkitse viittaus',
+    prompt: 'Mitä "Matt. 5:3–12" tarkoittaa?',
+    options: [
+      'Matteuksen luku 5, jakeet 3 ja 12',
+      'Matteuksen luku 5, jakeet 3:sta 12:een',
+      'Markuksen luku 5, jae 312',
+      'Matteuksen luvut 5–12, jae 3'
+    ],
+    correct: 1,
+    explanation: 'Viiva jakeiden välissä (3–12) tarkoittaa kaikkia jakeita 3:sta 12:een. Pilkku taas erottaisi yksittäiset jakeet.'
+  },
+  {
+    type: 'multi',
+    category: 'Tulkitse viittaus',
+    prompt: 'Mitä "Room. 8:28,31" tarkoittaa?',
+    options: [
+      'Roomalaiskirje, luku 8, jakeet 28:sta 31:een',
+      'Roomalaiskirje, luku 8, jakeet 28 ja 31',
+      'Roomalaiskirje, luvut 8–28, jae 31',
+      'Roomalaiskirje, luku 82, jae 831'
+    ],
+    correct: 1,
+    explanation: 'Pilkku jakeiden välissä (28,31) tarkoittaa kahta yksittäistä jaetta: 28 ja 31. Viiva tarkoittaisi kaikkia jakeita väliltä.'
+  },
+  // Tyyppi 3: Kirjoita viittaus
+  {
+    type: 'input',
+    category: 'Muodosta viittaus',
+    prompt: 'Kirjoita viittaus: Johanneksen evankeliumi, luku 1, jae 1',
+    correct: ['Joh. 1:1', 'Joh.1:1', 'Joh 1:1'],
+    explanation: 'Oikea muoto on Joh. 1:1 – lyhenne, luku ja kaksoispiste ennen jaenumeroa.'
+  },
+  {
+    type: 'input',
+    category: 'Muodosta viittaus',
+    prompt: 'Kirjoita viittaus: Psalmit, psalmi 23, jakeet 1–6',
+    correct: ['Ps. 23:1-6', 'Ps. 23:1–6', 'Ps.23:1-6', 'Ps.23:1–6', 'Ps 23:1-6', 'Ps 23:1–6'],
+    explanation: 'Oikea muoto on Ps. 23:1–6 – lyhenne, luku, kaksoispiste ja jaeväli viivalla.'
+  },
+  // Lisää monivalintoja
+  {
+    type: 'multi',
+    category: 'Tunnista kirja',
+    prompt: 'Mikä kirja on "1. Moos."?',
+    options: ['1. Mooseksen kirja', '1. Makkabealaisten kirja', 'Miikan kirja', 'Malakian kirja'],
+    correct: 0,
+    explanation: '1. Moos. on lyhenne 1. Mooseksen kirjasta eli Genesiksestä, Raamatun ensimmäisestä kirjasta.'
+  },
+  {
+    type: 'multi',
+    category: 'Testamentti',
+    prompt: 'Kumpaan testamenttiin Roomalaiskirje kuuluu?',
+    options: ['Vanha testamentti', 'Uusi testamentti'],
+    correct: 1,
+    explanation: 'Kirje roomalaisille (Room.) on Paavalin kirje ja kuuluu Uuteen testamenttiin.'
+  },
+  {
+    type: 'multi',
+    category: 'Testamentti',
+    prompt: 'Kumpaan testamenttiin Psalmit kuuluu?',
+    options: ['Vanha testamentti', 'Uusi testamentti'],
+    correct: 0,
+    explanation: 'Psalmit (Ps.) on Vanhan testamentin runollinen kirja.'
+  },
+  {
+    type: 'input',
+    category: 'Muodosta viittaus',
+    prompt: 'Kirjoita viittaus: Matteuksen evankeliumi, luku 28, jakeet 18–20',
+    correct: ['Matt. 28:18-20', 'Matt. 28:18–20', 'Matt.28:18-20', 'Matt.28:18–20', 'Matt 28:18-20', 'Matt 28:18–20'],
+    explanation: 'Oikea muoto on Matt. 28:18–20 – lähetyskäsky!'
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let shuffledQuestions = [];
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  const idx = id === 'opetus' ? 0 : id === 'lyhenteet' ? 1 : 2;
+  tabs[idx].classList.add('active');
+
+  if (id === 'harjoitus' && shuffledQuestions.length === 0) {
+    startQuiz();
+  }
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  shuffledQuestions = shuffle(questions);
+  currentQ = 0;
+  score = 0;
+  document.getElementById('resultsArea').style.display = 'none';
+  document.getElementById('quizArea').style.display = 'block';
+  updateScore();
+  renderQuestion();
+}
+
+function updateScore() {
+  document.getElementById('scoreDisplay').innerHTML = `Pisteet: <strong>${score} / ${currentQ}</strong>`;
+  document.getElementById('progressFill').style.width = `${(currentQ / shuffledQuestions.length) * 100}%`;
+}
+
+function renderQuestion() {
+  const q = shuffledQuestions[currentQ];
+  const area = document.getElementById('quizArea');
+  let html = `
+    <div class="quiz-card">
+      <div class="q-number">Tehtävä ${currentQ + 1} / ${shuffledQuestions.length}</div>
+      <div class="q-type">${q.category}</div>
+      <div class="q-prompt">${q.prompt}</div>
+  `;
+
+  if (q.type === 'multi') {
+    html += '<div class="options-grid">';
+    q.options.forEach((opt, i) => {
+      html += `<button class="option-btn" id="opt${i}" onclick="checkMulti(${i}, ${q.correct})">${opt}</button>`;
+    });
+    html += '</div>';
+  } else {
+    html += `
+      <div class="input-row">
+        <input type="text" class="text-input" id="answerInput" placeholder="esim. Joh. 3:16" onkeydown="if(event.key==='Enter')checkInput()">
+        <button class="check-btn" onclick="checkInput()">Tarkista</button>
+      </div>
+    `;
+  }
+
+  html += `
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Seuraava →</button>
+    </div>
+  `;
+
+  area.innerHTML = html;
+}
+
+function checkMulti(selected, correct) {
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((b, i) => {
+    b.classList.add('disabled');
+    b.onclick = null;
+    if (i === correct) b.classList.add('correct');
+    if (i === selected && i !== correct) b.classList.add('wrong');
+  });
+
+  const q = shuffledQuestions[currentQ];
+  const fb = document.getElementById('feedback');
+  if (selected === correct) {
+    score++;
+    fb.className = 'feedback show correct';
+    fb.textContent = '✓ Oikein! ' + q.explanation;
+  } else {
+    fb.className = 'feedback show wrong';
+    fb.textContent = '✗ Ei aivan. ' + q.explanation;
+  }
+  updateScore();
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function checkInput() {
+  const input = document.getElementById('answerInput');
+  const val = input.value.trim();
+  if (!val) return;
+
+  const q = shuffledQuestions[currentQ];
+  const isCorrect = q.correct.some(c => c.toLowerCase().replace(/\s/g, '') === val.toLowerCase().replace(/\s/g, ''));
+
+  const fb = document.getElementById('feedback');
+  if (isCorrect) {
+    score++;
+    input.classList.add('correct');
+    fb.className = 'feedback show correct';
+    fb.textContent = '✓ Oikein! ' + q.explanation;
+  } else {
+    input.classList.add('wrong');
+    fb.className = 'feedback show wrong';
+    fb.textContent = `✗ Oikea vastaus: ${q.correct[0]}. ${q.explanation}`;
+  }
+
+  input.disabled = true;
+  document.querySelector('.check-btn').disabled = true;
+  updateScore();
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= shuffledQuestions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+  const pct = Math.round((score / shuffledQuestions.length) * 100);
+
+  let msg;
+  if (pct === 100) msg = 'Täydellistä! Olet Raamatun viittausten mestari! 🏆';
+  else if (pct >= 75) msg = 'Hienosti tehty! Hallitset viittaukset jo hyvin.';
+  else if (pct >= 50) msg = 'Hyvä alku! Kertaa lyhenteitä ja kokeile uudelleen.';
+  else msg = 'Harjoittele vielä – käy ensin opetus- ja lyhenneosio läpi!';
+
+  document.getElementById('resultsArea').style.display = 'block';
+  document.getElementById('resultsArea').innerHTML = `
+    <div class="results-card">
+      <h2>Harjoitus valmis!</h2>
+      <div class="results-score">${score} / ${shuffledQuestions.length}</div>
+      <div class="results-msg">${msg}</div>
+      <button class="restart-btn" onclick="startQuiz()">Kokeile uudelleen</button>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
